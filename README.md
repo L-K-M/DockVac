@@ -3,8 +3,8 @@
 DockVac is a native macOS app that shows what Docker keeps on your disk as a treemap, and
 lets you remove exactly the pieces you choose. No `docker system prune`, no surprises.
 
-**Latest release:** v<!-- version -->1.0.0<!-- /version --> ·
-[Download](https://github.com/L-K-M/Sortomat/releases/latest)
+**Latest release:** v<!-- version -->1.5.0<!-- /version --> ·
+[Download](https://github.com/L-K-M/DockVac/releases/latest)
 
 > [!IMPORTANT]
 > **LLM Disclosure:** Most of this code was written by an LLM from the design in `AGENTS.md`.
