@@ -39,7 +39,9 @@ public struct ScanProgress: Hashable, Sendable {
 
   /// Bytes found so far, attributing shared image layers only once.
   public var bytesFound: UInt64 {
-    let images = partial.images.reduce(UInt64(0)) { $0 + $1.uniqueSizeBytes }
+    let unique = partial.images.reduce(UInt64(0)) { $0 + $1.uniqueSizeBytes }
+    // LayersSize already includes shared layers. Match the report when it is missing or stale.
+    let images = partial.images.isEmpty ? 0 : max(unique, partial.layersSizeBytes ?? 0)
     let containers = partial.containers.reduce(UInt64(0)) { $0 + $1.sizeRwBytes }
     let volumes = partial.volumes.reduce(UInt64(0)) { $0 + ($1.sizeBytes ?? 0) }
     // Shared records are the image's own layers; `docker system df` excludes them too.
