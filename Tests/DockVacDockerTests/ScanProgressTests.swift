@@ -12,7 +12,8 @@ final class ScanProgressTests: XCTestCase {
     }
     var usage = DockerDiskUsage(images: images)
     func bytesFound() -> UInt64 {
-      ScanProgress(stage: .volumes, completedStages: 2, partial: usage, startedAt: Date()).bytesFound
+      ScanProgress(stage: .volumes, completedStages: 2, partial: usage, startedAt: Date())
+        .bytesFound
     }
 
     XCTAssertEqual(bytesFound(), 120, "without LayersSize only unique bytes are known")
