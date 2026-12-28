@@ -41,6 +41,14 @@ Before the next review-triggering push, apply at most one override label:
 
 Labels select the next run but do not trigger one themselves. Missing/incomplete state and diverged history safely fall back to a full review.
 
+## Mac checks on GitHub
+
+GitHub has few Mac machines, so its Mac jobs run only for releases and when
+started by hand: `gh workflow run ci.yml --ref <branch>`. On pull requests
+they are skipped. After changing code that only a Mac can build, run the build
+and the tests on a Mac before merging, or start the job by hand and wait for
+it.
+
 <!-- shared-rules:start -->
 
 ## Working practices
