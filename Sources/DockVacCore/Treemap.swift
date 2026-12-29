@@ -249,7 +249,7 @@ public struct TreemapBuilder: Sendable {
     let rects = Treemap.squarify(weights: weights, in: bounds)
     var nodes: [TreemapNode] = []
     for (category, rect) in zip(categories, rects) {
-      let tile = rect.insetBy(padding / 2)
+      let tile = paddedTile(in: rect)
       let content = tile.insetBy(
         top: categoryHeaderHeight, left: padding, bottom: padding, right: padding)
       var node = TreemapNode(
@@ -271,6 +271,14 @@ public struct TreemapBuilder: Sendable {
       nodes.append(node)
     }
     return nodes
+  }
+
+  /// Keep at least one drawable point on each axis when the allocation permits.
+  /// Shrink only the gap, never borrow space from a neighbouring tile.
+  private func paddedTile(in rect: TreemapRect) -> TreemapRect {
+    let horizontal = max(0, min(padding, rect.width - 1)) / 2
+    let vertical = max(0, min(padding, rect.height - 1)) / 2
+    return rect.insetBy(top: vertical, left: horizontal, bottom: vertical, right: horizontal)
   }
 
   private func itemNodes(for category: UsageCategory, in bounds: TreemapRect) -> [TreemapNode] {
@@ -314,7 +322,7 @@ public struct TreemapBuilder: Sendable {
           subtitle: ByteFormat.string(item.attributedBytes),
           weightBytes: item.attributedBytes,
           isRemovable: item.removability.isRemovableNow,
-          rect: rect.insetBy(padding / 2)
+          rect: paddedTile(in: rect)
         )
       )
     }
@@ -330,7 +338,7 @@ public struct TreemapBuilder: Sendable {
           subtitle: ByteFormat.string(foldedBytes),
           weightBytes: foldedBytes,
           isRemovable: false,
-          rect: rect.insetBy(padding / 2)
+          rect: paddedTile(in: rect)
         )
       )
     }

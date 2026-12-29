@@ -134,6 +134,38 @@ final class TreemapTests: XCTestCase {
       tone: .reclaimable, removability: .removable, notes: [], details: [], created: nil)
   }
 
+  func testPaddingKeepsNarrowItemsAndAggregateHittable() throws {
+    let items =
+      [makeItem(id: "big", bytes: 996_000)]
+      + (1...4).map { makeItem(id: "small-\($0)", bytes: 1_000) }
+    let report = UsageReport(
+      usage: .empty, categories: [UsageCategory(kind: .buildCache, items: items)],
+      capturedAt: Date(timeIntervalSince1970: 0))
+    let builder = TreemapBuilder(padding: 5, minimumTileArea: 1_100, alwaysShowCount: 3)
+
+    // The last four records share a four-point strip, narrower than the usual gap.
+    for (width, height) in [(1_000.0, 500.0), (500.0, 1_000.0)] {
+      let root = TreemapRect(x: 12, y: 12, width: width, height: height)
+      let nodes = builder.build(report: report, focus: .buildCache, in: root)
+      let aggregate = try XCTUnwrap(nodes.first { $0.role == .aggregate })
+      XCTAssertEqual(aggregate.aggregatedIDs.count, 2)
+      XCTAssertEqual(nodes.count, 4)
+      XCTAssertEqual(nodes.reduce(UInt64(0)) { $0 + $1.weightBytes }, 1_000_000)
+      let big = try XCTUnwrap(nodes.first)
+      XCTAssertEqual(big.rect.x, root.x + 2.5)
+      XCTAssertEqual(big.rect.y, root.y + 2.5)
+      for node in nodes {
+        let rect = node.rect
+        XCTAssertGreaterThanOrEqual(rect.width, 1)
+        XCTAssertGreaterThanOrEqual(rect.height, 1)
+        let x = rect.x + rect.width / 2
+        let y = rect.y + rect.height / 2
+        XCTAssertEqual(node.hitTest(x: x, y: y)?.id, node.id)
+      }
+      assertNoOverlaps(nodes.map { $0.rect })
+    }
+  }
+
   func testBuilderNeverFoldsASingleItem() {
     let items = [
       UsageItem(
